@@ -15,7 +15,116 @@ public class FrmPenghitungKata extends javax.swing.JFrame {
      */
     public FrmPenghitungKata() {
         initComponents();
+        setLocationRelativeTo(null);
+        resetHasil();
+        aktifkanHitungRealtime();
     }
+    private void resetHasil() {
+    lblKata.setText("0");
+    lblKarakter.setText("0");
+    lblKalimat.setText("0");
+    lblParagraf.setText("0");
+    lblHasilCari.setText("-");
+}
+
+private void hitungSemua(String teks) {
+    String trim = teks.trim();
+
+    // kata
+    int jumlahKata = 0;
+    if (!trim.isEmpty()) {
+        String[] kata = trim.split("\\s+");
+        jumlahKata = kata.length;
+    }
+
+    // karakter
+    int jumlahKarakter = teks.length();
+
+    // kalimat
+    int jumlahKalimat = 0;
+    if (!trim.isEmpty()) {
+        String[] kalArr = trim.split("[.!?]+");
+        for (String k : kalArr) {
+            if (!k.trim().isEmpty()) jumlahKalimat++;
+        }
+    }
+
+    // paragraf
+    int jumlahParagraf = 0;
+    if (!trim.isEmpty()) {
+        String[] parArr = trim.split("(\\r?\\n){2,}");
+        for (String p : parArr) {
+            if (!p.trim().isEmpty()) jumlahParagraf++;
+        }
+        if (jumlahParagraf == 0) jumlahParagraf = 1;
+    }
+
+    // tampil
+    lblKata.setText(String.valueOf(jumlahKata));
+    lblKarakter.setText(String.valueOf(jumlahKarakter));
+    lblKalimat.setText(String.valueOf(jumlahKalimat));
+    lblParagraf.setText(String.valueOf(jumlahParagraf));
+}
+
+private void aktifkanHitungRealtime() {
+    txtTeks.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+        @Override
+        public void insertUpdate(javax.swing.event.DocumentEvent e) {
+            hitungSemua(txtTeks.getText());
+        }
+        @Override
+        public void removeUpdate(javax.swing.event.DocumentEvent e) {
+            hitungSemua(txtTeks.getText());
+        }
+        @Override
+        public void changedUpdate(javax.swing.event.DocumentEvent e) {
+            hitungSemua(txtTeks.getText());
+        }
+    });
+}
+
+private void cariKata() {
+    String teks = txtTeks.getText();
+    String target = txtCari.getText().trim();
+
+    if (target.isEmpty()) {
+        lblHasilCari.setText("Kata pencarian kosong.");
+        return;
+    }
+
+    String regex = "(?i)\\b" + java.util.regex.Pattern.quote(target) + "\\b";
+    java.util.regex.Pattern p = java.util.regex.Pattern.compile(regex);
+    java.util.regex.Matcher m = p.matcher(teks);
+
+    int hitung = 0;
+    while (m.find()) {
+        hitung++;
+    }
+
+    lblHasilCari.setText("Ditemukan: " + hitung + " kali");
+}
+
+private void simpanKeFile() {
+    javax.swing.JFileChooser fc = new javax.swing.JFileChooser();
+    int result = fc.showSaveDialog(this);
+    if (result == javax.swing.JFileChooser.APPROVE_OPTION) {
+        java.io.File file = fc.getSelectedFile();
+        try (java.io.BufferedWriter bw = new java.io.BufferedWriter(new java.io.FileWriter(file))) {
+            bw.write("TEKS:\n");
+            bw.write(txtTeks.getText());
+            bw.write("\n\nHASIL PERHITUNGAN:\n");
+            bw.write("Jumlah Kata: " + lblKata.getText() + "\n");
+            bw.write("Jumlah Karakter: " + lblKarakter.getText() + "\n");
+            bw.write("Jumlah Kalimat: " + lblKalimat.getText() + "\n");
+            bw.write("Jumlah Paragraf: " + lblParagraf.getText() + "\n");
+            bw.flush();
+            javax.swing.JOptionPane.showMessageDialog(this, "Berhasil disimpan.");
+        } catch (java.io.IOException ex) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Gagal menyimpan: " + ex.getMessage());
+        }
+    }
+}
+
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -26,21 +135,146 @@ public class FrmPenghitungKata extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jPanel1 = new javax.swing.JPanel();
+        jLabel1 = new javax.swing.JLabel();
+        jPanel2 = new javax.swing.JPanel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        txtTeks = new javax.swing.JTextArea();
+        jPanel3 = new javax.swing.JPanel();
+        jPanel4 = new javax.swing.JPanel();
+        jLabel2 = new javax.swing.JLabel();
+        lblKata = new javax.swing.JLabel();
+        jLabel4 = new javax.swing.JLabel();
+        lblKarakter = new javax.swing.JLabel();
+        jLabel6 = new javax.swing.JLabel();
+        lblKalimat = new javax.swing.JLabel();
+        jLabel8 = new javax.swing.JLabel();
+        lblParagraf = new javax.swing.JLabel();
+        jPanel5 = new javax.swing.JPanel();
+        jLabel3 = new javax.swing.JLabel();
+        txtCari = new javax.swing.JTextField();
+        btnCari = new javax.swing.JButton();
+        lblHasilCari = new javax.swing.JLabel();
+        jPanel6 = new javax.swing.JPanel();
+        btnHitung = new javax.swing.JButton();
+        btnSimpan = new javax.swing.JButton();
+
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
-        );
+        jPanel1.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+        jLabel1.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
+        jLabel1.setText("Aplikasi Penghitung Kata");
+        jPanel1.add(jLabel1);
+
+        getContentPane().add(jPanel1, java.awt.BorderLayout.PAGE_START);
+
+        jPanel2.setBorder(javax.swing.BorderFactory.createTitledBorder("Teks Masukan"));
+        jPanel2.setLayout(new java.awt.BorderLayout());
+
+        jScrollPane1.setName(""); // NOI18N
+
+        txtTeks.setColumns(20);
+        txtTeks.setLineWrap(true);
+        txtTeks.setRows(8);
+        txtTeks.setWrapStyleWord(true);
+        txtTeks.setName("txtTeks"); // NOI18N
+        jScrollPane1.setViewportView(txtTeks);
+
+        jPanel2.add(jScrollPane1, java.awt.BorderLayout.CENTER);
+
+        jPanel3.setBorder(javax.swing.BorderFactory.createEmptyBorder(5, 5, 5, 5));
+        jPanel3.setLayout(new java.awt.BorderLayout());
+
+        jPanel4.setBorder(javax.swing.BorderFactory.createTitledBorder("Hasil Perhitungan"));
+        jPanel4.setLayout(new java.awt.GridLayout(4, 2, 5, 5));
+
+        jLabel2.setText("Jumlah Kata:");
+        jPanel4.add(jLabel2);
+
+        lblKata.setText("0");
+        jPanel4.add(lblKata);
+
+        jLabel4.setText("Jumlah Karakter:");
+        jPanel4.add(jLabel4);
+
+        lblKarakter.setText("0");
+        jPanel4.add(lblKarakter);
+
+        jLabel6.setText("Jumlah Kalimat:");
+        jPanel4.add(jLabel6);
+
+        lblKalimat.setText("0");
+        jPanel4.add(lblKalimat);
+
+        jLabel8.setText("Jumlah Paragraf:");
+        jPanel4.add(jLabel8);
+
+        lblParagraf.setText("0");
+        jPanel4.add(lblParagraf);
+
+        jPanel3.add(jPanel4, java.awt.BorderLayout.LINE_START);
+
+        jPanel5.setBorder(javax.swing.BorderFactory.createTitledBorder("Pencarian Kata Tertentu"));
+        jPanel5.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT));
+
+        jLabel3.setText("Cari kata");
+        jPanel5.add(jLabel3);
+
+        txtCari.setColumns(15);
+        jPanel5.add(txtCari);
+
+        btnCari.setText("Cari");
+        btnCari.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnCariActionPerformed(evt);
+            }
+        });
+        jPanel5.add(btnCari);
+
+        lblHasilCari.setText("-");
+        jPanel5.add(lblHasilCari);
+
+        jPanel3.add(jPanel5, java.awt.BorderLayout.CENTER);
+
+        jPanel6.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
+
+        btnHitung.setText("Hitung");
+        btnHitung.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnHitungActionPerformed(evt);
+            }
+        });
+        jPanel6.add(btnHitung);
+
+        btnSimpan.setText("Simpan ke File");
+        btnSimpan.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSimpanActionPerformed(evt);
+            }
+        });
+        jPanel6.add(btnSimpan);
+
+        jPanel3.add(jPanel6, java.awt.BorderLayout.PAGE_START);
+
+        jPanel2.add(jPanel3, java.awt.BorderLayout.PAGE_END);
+
+        getContentPane().add(jPanel2, java.awt.BorderLayout.CENTER);
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnHitungActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHitungActionPerformed
+    hitungSemua(txtTeks.getText());        // TODO add your handling code here:
+    }//GEN-LAST:event_btnHitungActionPerformed
+
+    private void btnCariActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCariActionPerformed
+    cariKata();        // TODO add your handling code here:
+    }//GEN-LAST:event_btnCariActionPerformed
+
+    private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
+    simpanKeFile();        // TODO add your handling code here:
+    }//GEN-LAST:event_btnSimpanActionPerformed
 
     /**
      * @param args the command line arguments
@@ -78,5 +312,28 @@ public class FrmPenghitungKata extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnCari;
+    private javax.swing.JButton btnHitung;
+    private javax.swing.JButton btnSimpan;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel6;
+    private javax.swing.JLabel jLabel8;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
+    private javax.swing.JPanel jPanel3;
+    private javax.swing.JPanel jPanel4;
+    private javax.swing.JPanel jPanel5;
+    private javax.swing.JPanel jPanel6;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JLabel lblHasilCari;
+    private javax.swing.JLabel lblKalimat;
+    private javax.swing.JLabel lblKarakter;
+    private javax.swing.JLabel lblKata;
+    private javax.swing.JLabel lblParagraf;
+    private javax.swing.JTextField txtCari;
+    private javax.swing.JTextArea txtTeks;
     // End of variables declaration//GEN-END:variables
 }
