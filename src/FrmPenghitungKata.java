@@ -41,13 +41,16 @@ private void hitungSemua(String teks) {
     int jumlahKarakter = teks.length();
 
     // kalimat
-    int jumlahKalimat = 0;
-    if (!trim.isEmpty()) {
-        String[] kalArr = trim.split("[.!?]+");
-        for (String k : kalArr) {
-            if (!k.trim().isEmpty()) jumlahKalimat++;
+int jumlahKalimat = 0;
+if (!trim.isEmpty()) {
+    // pecah di: tanda . ! ? yang diikuti SPASI lalu HURUF
+    String[] kalimatArr = trim.split("(?<=[.!?])\\s+(?=[A-Za-zÀ-ÖØ-öø-ÿ])");
+    for (String k : kalimatArr) {
+        if (!k.trim().isEmpty()) {
+            jumlahKalimat++;
         }
     }
+}
 
     // paragraf
     int jumlahParagraf = 0;
